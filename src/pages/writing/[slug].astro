@@ -4,7 +4,7 @@ import Arrow from '../../components/Arrow.astro';
 import PostPicture from '../../components/PostPicture.astro';
 import Page from '../../layouts/Page.astro';
 import { allPosts } from '../../lib/all-posts.ts';
-import { monthYear, nextPost, readingMinutes } from '../../lib/posts.ts';
+import { languageOf, monthYear, nextPost, readingMinutes } from '../../lib/posts.ts';
 import { site } from '../../site.ts';
 
 export async function getStaticPaths() {
@@ -14,6 +14,7 @@ export async function getStaticPaths() {
 
 const { post, next } = Astro.props;
 const { title, date, tags, summary, picture } = post.data;
+const text = post.body ?? '';
 const { Content } = await render(post);
 ---
 
@@ -28,11 +29,11 @@ const { Content } = await render(post);
     <div class="meta mono">
       <time datetime={date.toISOString().slice(0, 10)}>{monthYear(date)}</time>
       {tags.length > 0 && <span class="accent">{tags.join(', ')}</span>}
-      <span>{readingMinutes(post.body ?? '')} min read</span>
+      <span>{readingMinutes(text)} min read</span>
     </div>
-    <h1>{title}</h1>
-    <p class="summary">{summary}</p>
-    <div class="prose">
+    <h1 lang={languageOf(title)}>{title}</h1>
+    <p class="summary" lang={languageOf(summary)}>{summary}</p>
+    <div class="prose" lang={languageOf(text)}>
       {picture && <PostPicture picture={picture} alt={picture.description} sizes="(width <= 768px) 100vw, 694px" />}
       <Content />
     </div>
@@ -40,7 +41,7 @@ const { Content } = await render(post);
       next && (
         <a class="next" href={`/writing/${next.id}/`}>
           <span class="mono">Next</span>
-          <span class="next-title">{next.data.title}<Arrow /></span>
+          <span class="next-title" lang={languageOf(next.data.title)}>{next.data.title}<Arrow /></span>
         </a>
       )
     }
@@ -52,6 +53,7 @@ const { Content } = await render(post);
     width: min(720px, 100% - 48px);
     margin-inline: auto;
     padding-block: 152px 96px;
+    overflow-wrap: anywhere; /* a very long name breaks, and does not make the page wider */
   }
 
   .back {
@@ -86,7 +88,6 @@ const { Content } = await render(post);
     line-height: 1.02;
     letter-spacing: -0.04em;
     text-wrap: pretty;
-    overflow-wrap: break-word;
   }
 
   .summary {
@@ -345,15 +346,6 @@ const { Content } = await render(post);
   /* Some phones show the arrow back to the text as an emoji. */
   .prose .data-footnote-backref {
     font-variant-emoji: text;
-  }
-
-  .prose .sr-only {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
   }
 
   @media (width <= 720px) {

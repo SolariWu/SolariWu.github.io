@@ -10,7 +10,7 @@ picture:
   description: A line that goes up
 ---
 
-This text is only for tests. It has a [link to test post B](/writing/test-post-b/), some `inline code`, **bold words** and a note.[^1]
+This text is only for tests. It has a [link to test post B](/writing/test-post-b/), some `inline code`, **bold words**, *slanted words* and a note.[^1] Another website of the same account is [here](https://solariwu.github.io/another-project/).
 
 ## A heading
 

@@ -22,7 +22,7 @@
   scroll-behavior: smooth;
   scroll-padding-top: 96px;
   font-family: var(--font-aileron);
-  font-synthesis: none;
+  font-synthesis: style; /* slants letters that have no slanted form, such as Chinese */
   line-height: 1.5;
   color: var(--ink);
   background: var(--bg);
@@ -70,6 +70,21 @@ svg {
   display: block;
   max-width: 100%;
   height: auto;
+}
+
+/* Small shapes without text. Without this rule, Safari loads the slanted letters for them. */
+i:empty {
+  font-style: normal;
+}
+
+/* Only for screen readers */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 [hidden] {

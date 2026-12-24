@@ -12,8 +12,8 @@ export default defineConfig({
   },
   vite: {
     build: {
-      // Without this list, the CSS loses rules that older Safari versions need.
-      cssTarget: ['chrome111', 'edge111', 'firefox114', 'safari16.4', 'ios16.4'],
+      // The oldest browsers that the design must work in. iOS 15 is the last one for many older iPhones.
+      cssTarget: ['chrome111', 'edge111', 'firefox114', 'safari15', 'ios15'],
     },
   },
   // The font files come from npm packages and are served with the site.
@@ -27,6 +27,8 @@ export default defineConfig({
         variants: [
           { weight: 400, style: 'normal', src: ['@fontsource/aileron/files/aileron-latin-400-normal.woff2'] },
           { weight: 600, style: 'normal', src: ['@fontsource/aileron/files/aileron-latin-600-normal.woff2'] },
+          { weight: 400, style: 'italic', src: ['@fontsource/aileron/files/aileron-latin-400-italic.woff2'] },
+          { weight: 600, style: 'italic', src: ['@fontsource/aileron/files/aileron-latin-600-italic.woff2'] },
         ],
       },
     },

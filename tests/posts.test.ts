@@ -3,7 +3,7 @@ import { test } from 'node:test';
 
 // Five hours behind the dates in the posts. This must be set before the file with the rules is loaded.
 process.env.TZ = 'America/New_York';
-const { categoriesInUse, monthYear, newestFirst, nextPost, readingMinutes, slugFromFile } = await import('../src/lib/posts.ts');
+const { categoriesInUse, languageOf, monthYear, newestFirst, nextPost, readingMinutes, slugFromFile } = await import('../src/lib/posts.ts');
 
 const post = (id: string, day: string) => ({ id, data: { date: new Date(day) } });
 
@@ -39,6 +39,13 @@ test('categories are listed once, in a fixed order, and only if they have posts'
   const inCategory = (category: 'Research' | 'Essays' | 'Court') => ({ data: { category } });
   assert.deepEqual(categoriesInUse([inCategory('Court'), inCategory('Research'), inCategory('Court')]), ['Research', 'Court']);
   assert.deepEqual(categoriesInUse([]), []);
+});
+
+test('Chinese texts are recognized, also with English words or code in them', () => {
+  assert.equal(languageOf('这是一段关于 agent 和 prompt 的测试文字。'), 'zh');
+  assert.equal(languageOf(`这是一段测试文字。\n\n\`\`\`js\n${'const answer = 1;\n'.repeat(50)}\`\`\`\n`), 'zh');
+  assert.equal(languageOf('This English text is about the word 测试.'), undefined);
+  assert.equal(languageOf(''), undefined);
 });
 
 test('the reading time fits English and Chinese texts', () => {

@@ -59,6 +59,7 @@ describe('a site without posts', () => {
     assert.ok(page.querySelector('#court svg'));
     assert.deepEqual(texts(page, '#court dd'), ['0', '0/0', '0/0']);
     assert.deepEqual(texts(page, '#court button'), ['Take a shot']);
+    assert.deepEqual(texts(page, '#court [aria-live]'), [''], 'Screen readers read what appears here, so it must be empty at first.');
   });
 
   test('the last line shows the year of the build', () => {
@@ -80,6 +81,7 @@ describe('a site with posts', () => {
   const site = buildSite('many', 'tests/posts/many');
   const page = site.page('index.html');
   const postA = site.page('writing/test-post-a/index.html');
+  const titleB = 'Test post B: a_name_from_code_that_is_longer_than_a_phone(is_wide=True)';
 
   test('every page follows the rules', () => checkEveryPage(site));
 
@@ -90,7 +92,7 @@ describe('a site with posts', () => {
 
   test('the list shows the newest post first', () => {
     assert.deepEqual(texts(page, '#writing h2'), ['Writing ( 3 )']);
-    assert.deepEqual(texts(page, '#writing h3'), ['Test post A', 'Test post B', '测试文章 C']);
+    assert.deepEqual(texts(page, '#writing h3'), ['Test post A', titleB, '测试文章 C']);
     assert.deepEqual(texts(page, '#writing time'), ['Dec 2026', 'Nov 2026', 'Oct 2026']);
     assert.deepEqual(hrefs(page, '#writing li a'), ['/writing/test-post-a/', '/writing/test-post-b/', '/writing/测试文章-c/']);
   });
@@ -108,6 +110,29 @@ describe('a site with posts', () => {
     assert.match(postA.text, /This is a quote\./);
     assert.match(postA.text, /The caption of the test picture/);
     assert.ok(postA.querySelector('article img[alt="A line that goes up"]'));
+  });
+
+  test('bold and slanted words have their own letters', () => {
+    const css = postA.querySelectorAll('style').map((style) => style.text).join('');
+    const letters = [...css.matchAll(/@font-face\s*{([^}]*)}/g)].map(([, face]) => face!).filter((face) => /Aileron.*\.woff2/s.test(face));
+    for (const weight of ['400', '600']) {
+      for (const style of ['normal', 'italic']) {
+        const found = letters.some((face) => face.includes(`font-weight:${weight}`) && face.includes(`font-style:${style}`));
+        assert.ok(found, `There are no ${style} letters with the weight ${weight}.`);
+      }
+    }
+    assert.equal(page.querySelectorAll('link[rel="preload"][as="font"]').length, 2, 'The home page needs only two fonts at once.');
+  });
+
+  test('Chinese text is marked as Chinese', () => {
+    const languages = (page: HTMLElement, selector: string) =>
+      page.querySelectorAll(selector).map((element) => element.getAttribute('lang') ?? 'as the page');
+    const postC = site.page('writing/测试文章-c/index.html');
+    assert.deepEqual(languages(postC, 'h1, .summary, .prose'), ['zh', 'zh', 'zh']);
+    assert.deepEqual(languages(postA, 'h1, .summary, .prose'), ['as the page', 'as the page', 'as the page']);
+    assert.deepEqual(languages(page, '#writing h3'), ['as the page', 'as the page', 'zh']);
+    assert.deepEqual(languages(page, '#writing h3 + p'), ['as the page', 'as the page', 'zh']);
+    assert.deepEqual(languages(site.page('writing/test-post-b/index.html'), '.next-title'), ['zh']);
   });
 
   test('a post has its own preview for links', () => {

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { addShot, chanceFor, newScore, pointsFor, randomSpot } from '../src/lib/court.ts';
+import { addShot, chanceFor, describeShot, newScore, pointsFor, randomSpot } from '../src/lib/court.ts';
 
 test('a shot from outside the three-point line is worth three', () => {
   assert.equal(pointsFor(250, 60), 2); // at the hoop
@@ -26,6 +26,13 @@ test('the score adds up', () => {
   score = addShot(score, 250, 200, false);
   assert.deepEqual(score, { points: 5, made: 2, taken: 4, threesMade: 1, threesTaken: 2 });
   assert.equal(newScore.taken, 0, 'a new visit must start at zero');
+});
+
+test('a visitor who cannot see the court hears what happened', () => {
+  const first = addShot(newScore, 250, 350, true);
+  assert.equal(describeShot(first, true), 'Shot 1: made. 3 points, 1 of 1 made.');
+  const second = addShot(first, 250, 60, false);
+  assert.equal(describeShot(second, false), 'Shot 2: missed. 3 points, 1 of 2 made.');
 });
 
 test('the button always shoots from a place on the court', () => {

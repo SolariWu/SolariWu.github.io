@@ -31,6 +31,11 @@ export function addShot(score: Score, x: number, y: number, made: boolean): Scor
   };
 }
 
+/** For visitors who cannot see the court. */
+export function describeShot({ points, made, taken }: Score, wentIn: boolean): string {
+  return `Shot ${taken}: ${wentIn ? 'made' : 'missed'}. ${points} points, ${made} of ${taken} made.`;
+}
+
 /** A place in front of the hoop, for the button "Take a shot". */
 export function randomSpot(random: () => number = Math.random): { x: number; y: number } {
   const angle = Math.PI * (0.08 + random() * 0.84);

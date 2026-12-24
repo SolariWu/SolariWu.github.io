@@ -40,6 +40,16 @@ export function monthYear(date: Date): string {
   return month.format(date);
 }
 
+/**
+ * The pages are in English, and Chinese text in them gets this mark. Then screen readers use a Chinese
+ * voice, and browsers do not choose the Japanese form of a letter.
+ */
+export function languageOf(text: string): 'zh' | undefined {
+  const withoutCode = text.replace(/^```.*?^```/gms, '');
+  const count = (letters: RegExp) => withoutCode.match(letters)?.length ?? 0;
+  return count(/\p{Script=Han}/gu) > count(/\p{Script=Latin}+/gu) ? 'zh' : undefined;
+}
+
 // This also finds the words in languages without spaces, such as Chinese.
 const words = new Intl.Segmenter('en', { granularity: 'word' });
 

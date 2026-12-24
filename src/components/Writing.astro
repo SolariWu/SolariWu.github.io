@@ -1,6 +1,6 @@
 ---
 import type { Post } from '../lib/all-posts.ts';
-import { categoriesInUse, monthYear } from '../lib/posts.ts';
+import { categoriesInUse, languageOf, monthYear } from '../lib/posts.ts';
 import Arrow from './Arrow.astro';
 import PostPicture from './PostPicture.astro';
 
@@ -35,8 +35,8 @@ const filters = categoriesInUse(posts);
               {data.tags.length > 0 && <span class="accent">{data.tags.join(', ')}</span>}
             </div>
             <div>
-              <h3>{data.title}<Arrow /></h3>
-              <p>{data.summary}</p>
+              <h3 lang={languageOf(data.title)}>{data.title}<Arrow /></h3>
+              <p lang={languageOf(data.summary)}>{data.summary}</p>
             </div>
             {data.picture && (
               <div class="picture">
@@ -103,6 +103,7 @@ const filters = categoriesInUse(posts);
     grid-template-columns: 220px 1fr 340px;
     gap: 48px;
     padding: 40px 0;
+    overflow-wrap: anywhere; /* a very long name breaks, and does not make the page wider */
   }
 
   .meta {

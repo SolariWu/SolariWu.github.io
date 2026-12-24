@@ -17,6 +17,7 @@ export function checkEveryPage(site: Site): void {
     checkHead(site, file, page);
     checkLinks(site, file, page);
     for (const address of loadedAddresses(page)) checkLoaded(site, file, address);
+    for (const style of page.querySelectorAll('style')) checkSmallScreens(file, style.text);
 
     assert.equal(
       page.querySelectorAll('h1').length,
@@ -30,7 +31,13 @@ export function checkEveryPage(site: Site): void {
 
   for (const file of site.files.filter((file) => file.endsWith('.css'))) {
     for (const address of addressesInCss(site.read(file))) checkLoaded(site, file, address);
+    checkSmallScreens(file, site.read(file));
   }
+}
+
+/** Older iPhones skip rules such as "@media (width <= 720px)", and then show the page for big screens. */
+function checkSmallScreens(file: string, css: string): void {
+  assert.doesNotMatch(css, /@media[^{]*[<>]/, `${file} has a rule for small screens that older phones do not understand.`);
 }
 
 /** 'writing/a/index.html' is shown at https://.../writing/a/ */
@@ -73,8 +80,10 @@ function checkLinks(site: Site, file: string, page: HTMLElement): void {
       assert.match(link.getAttribute('rel') ?? '', /noreferrer/, `${file}: the link to ${href} needs rel="noreferrer".`);
     }
 
+    // Links to other pages of this site start with "/". A full address can lead to another website of the
+    // same account, such as https://solariwu.github.io/some-project/, so it is not checked here.
     const target = new URL(href, addressOf(file));
-    if (target.origin !== home.origin) continue; // another website, or an email address
+    if (target.origin !== home.origin || /^https?:/i.test(href)) continue;
 
     const path = decodeURI(target.pathname).slice(1);
     const targetFile = target.pathname.endsWith('/') ? `${path}index.html` : path;
