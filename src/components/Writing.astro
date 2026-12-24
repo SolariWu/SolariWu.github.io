@@ -1,0 +1,163 @@
+---
+import type { Post } from '../lib/all-posts.ts';
+import { categoriesInUse, monthYear } from '../lib/posts.ts';
+import Arrow from './Arrow.astro';
+import PostPicture from './PostPicture.astro';
+
+type Props = { posts: Post[] };
+
+const { posts } = Astro.props;
+const filters = categoriesInUse(posts);
+---
+
+<section class="wrap section" id="writing">
+  <div class="sec-head">
+    <h2 class="display sec-h">Writing <span class="count">( {posts.length} )</span></h2>
+    {
+      filters.length > 1 && (
+        <div class="filters needs-js" role="group" aria-label="Show">
+          {['All', ...filters].map((name) => (
+            <button class="mono" type="button" aria-pressed={name === 'All' ? 'true' : 'false'}>
+              {name}
+            </button>
+          ))}
+        </div>
+      )
+    }
+  </div>
+  <ul>
+    {
+      posts.map(({ id, data }) => (
+        <li data-category={data.category}>
+          <a href={`/writing/${id}/`}>
+            <div class="meta mono">
+              <time datetime={data.date.toISOString().slice(0, 10)}>{monthYear(data.date)}</time>
+              {data.tags.length > 0 && <span class="accent">{data.tags.join(', ')}</span>}
+            </div>
+            <div>
+              <h3>{data.title}<Arrow /></h3>
+              <p>{data.summary}</p>
+            </div>
+            {data.picture && (
+              <div class="picture">
+                <PostPicture picture={data.picture} alt="" sizes="(width <= 1000px) 80vw, 314px" />
+              </div>
+            )}
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</section>
+
+<script>
+  const buttons = document.querySelectorAll<HTMLButtonElement>('#writing button');
+  const rows = document.querySelectorAll<HTMLElement>('#writing li');
+
+  for (const button of buttons) {
+    button.addEventListener('click', () => {
+      const category = button.textContent!.trim();
+      for (const other of buttons) other.setAttribute('aria-pressed', String(other === button));
+      for (const row of rows) row.hidden = category !== 'All' && row.dataset.category !== category;
+    });
+  }
+</script>
+
+<style>
+  .filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+
+  button {
+    padding: 12px 14px;
+    color: var(--mute);
+    border: 1px solid transparent;
+    transition:
+      color 0.2s,
+      border-color 0.2s,
+      background 0.2s;
+  }
+
+  button:hover {
+    color: var(--ink);
+  }
+
+  button[aria-pressed='true'] {
+    color: var(--ink);
+    background: #fff;
+    border-color: var(--ink);
+  }
+
+  ul {
+    border-top: 1px solid var(--ink);
+  }
+
+  li {
+    border-bottom: 1px solid var(--ink);
+  }
+
+  a {
+    display: grid;
+    grid-template-columns: 220px 1fr 340px;
+    gap: 48px;
+    padding: 40px 0;
+  }
+
+  .meta {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    line-height: 1.6;
+  }
+
+  h3 {
+    max-width: 22em;
+    margin-bottom: 16px;
+    font-size: clamp(22px, 2.2vw, 28px);
+    font-weight: 600;
+    line-height: 1.25;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+
+  a:hover h3 {
+    text-decoration: underline 1px var(--hair);
+    text-underline-offset: 6px;
+  }
+
+  p {
+    max-width: 34em;
+    font-size: 17px;
+    line-height: 1.6;
+    color: var(--ink2);
+  }
+
+  @media (width <= 1000px) {
+    a {
+      grid-template-columns: 160px 1fr;
+    }
+
+    .picture {
+      grid-column: 2;
+    }
+  }
+
+  @media (width <= 720px) {
+    a {
+      grid-template-columns: 1fr;
+      gap: 16px;
+      padding: 32px 0;
+    }
+
+    .meta {
+      flex-flow: wrap;
+      gap: 4px 16px;
+    }
+
+    .picture {
+      display: none;
+    }
+  }
+</style>

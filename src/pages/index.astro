@@ -3,13 +3,18 @@ import Contact from '../components/Contact.astro';
 import Court from '../components/Court.astro';
 import Projects from '../components/Projects.astro';
 import Top from '../components/Top.astro';
+import Writing from '../components/Writing.astro';
 import Page from '../layouts/Page.astro';
+import { allPosts } from '../lib/all-posts.ts';
 import { site } from '../site.ts';
+
+const posts = await allPosts();
 ---
 
 <Page title={site.title} description={site.description}>
   <Top />
   <Projects />
+  {posts.length > 0 && <Writing posts={posts} />}
   <Court />
   <Contact />
   <footer class="wrap mono" slot="footer">

@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { readdirSync } from 'node:fs';
 import { describe, test } from 'node:test';
 import type { HTMLElement } from 'node-html-parser';
 import { links } from '../src/site.ts';
@@ -10,6 +11,8 @@ const texts = (page: HTMLElement, selector: string) =>
 const hrefs = (page: HTMLElement, selector: string) =>
   page.querySelectorAll(selector).map((element) => element.getAttribute('href'));
 
+const sections = (page: HTMLElement) => page.querySelectorAll('main > section').map((section) => section.id);
+
 describe('a site without posts', () => {
   const site = buildSite('none', 'tests/posts/none');
   const page = site.page('index.html');
@@ -18,7 +21,7 @@ describe('a site without posts', () => {
 
   test('the menu lists the sections in the order of the page', () => {
     assert.deepEqual(hrefs(page, 'nav a'), ['/#projects', '/#court', '/#contact']);
-    assert.deepEqual(page.querySelectorAll('main > section').map((section) => section.id), ['top', 'projects', 'court', 'contact']);
+    assert.deepEqual(sections(page), ['top', 'projects', 'court', 'contact']);
   });
 
   test('the links in src/site.ts are on the page', () => {
@@ -64,5 +67,101 @@ describe('a site without posts', () => {
 
   test('a wrong address shows a page that leads home', () => {
     assert.ok(hrefs(site.page('404.html'), 'main a').includes('/'));
+  });
+
+  test('nothing tells visitors that posts are missing', () => {
+    assert.equal(page.querySelector('#writing'), null);
+    assert.equal(page.querySelector('link[rel="alternate"]'), null);
+    assert.deepEqual(site.files.filter((file) => /^writing|\.xml$/.test(file)), []);
+  });
+});
+
+describe('a site with posts', () => {
+  const site = buildSite('many', 'tests/posts/many');
+  const page = site.page('index.html');
+  const postA = site.page('writing/test-post-a/index.html');
+
+  test('every page follows the rules', () => checkEveryPage(site));
+
+  test('Writing is between Projects and Court', () => {
+    assert.deepEqual(sections(page), ['top', 'projects', 'writing', 'court', 'contact']);
+    assert.deepEqual(hrefs(page, 'nav a'), ['/#projects', '/#writing', '/#court', '/#contact']);
+  });
+
+  test('the list shows the newest post first', () => {
+    assert.deepEqual(texts(page, '#writing h2'), ['Writing ( 3 )']);
+    assert.deepEqual(texts(page, '#writing h3'), ['Test post A', 'Test post B', '测试文章 C']);
+    assert.deepEqual(texts(page, '#writing time'), ['Dec 2026', 'Nov 2026', 'Oct 2026']);
+    assert.deepEqual(hrefs(page, '#writing li a'), ['/writing/test-post-a/', '/writing/test-post-b/', '/writing/测试文章-c/']);
+  });
+
+  test('the filters are the categories in use', () => {
+    assert.deepEqual(texts(page, '#writing button'), ['All', 'Research', 'Essays']);
+  });
+
+  test('a post shows everything that was written in its file', () => {
+    assert.deepEqual(texts(postA, 'h1'), ['Test post A']);
+    assert.deepEqual(texts(postA, 'article time'), ['Dec 2026']);
+    assert.match(postA.text, /One, Two/);
+    assert.match(postA.text, /1 min read/);
+    assert.match(postA.text, /This is the summary of test post A\./);
+    assert.match(postA.text, /This is a quote\./);
+    assert.match(postA.text, /The caption of the test picture/);
+    assert.ok(postA.querySelector('article img[alt="A line that goes up"]'));
+  });
+
+  test('a post has its own preview for links', () => {
+    const content = (name: string) => postA.querySelector(`meta[property="${name}"]`)?.getAttribute('content');
+    assert.deepEqual(texts(postA, 'title'), ['Test post A · Wei Wu']);
+    assert.equal(content('og:title'), 'Test post A · Wei Wu');
+    assert.equal(content('og:description'), 'This is the summary of test post A.');
+    assert.equal(content('og:type'), 'article');
+  });
+
+  test('a post leads back to the list, and on to the next post', () => {
+    const links = (file: string) => hrefs(site.page(file), 'article a').filter((href) => /^\/(#|writing)/.test(href!));
+    assert.equal(links('writing/test-post-a/index.html')[0], '/#writing');
+    assert.equal(links('writing/test-post-a/index.html').at(-1), '/writing/test-post-b/');
+    assert.equal(links('writing/test-post-b/index.html').at(-1), '/writing/测试文章-c/');
+    assert.equal(links('writing/测试文章-c/index.html').at(-1), '/writing/test-post-a/');
+  });
+
+  test('the feed lists every post with its full address', () => {
+    const feed = site.read('rss.xml');
+    assert.deepEqual(
+      [...feed.matchAll(/<item>.*?<link>(.*?)<\/link>/gs)].map(([, link]) => decodeURI(link!)),
+      ['test-post-a', 'test-post-b', '测试文章-c'].map((slug) => `https://solariwu.github.io/writing/${slug}/`),
+    );
+    for (const file of ['index.html', '404.html', 'writing/test-post-a/index.html']) {
+      assert.deepEqual(hrefs(site.page(file), 'link[rel="alternate"]'), ['/rss.xml'], `${file} does not name the feed`);
+    }
+  });
+});
+
+describe('a site with one post', () => {
+  const site = buildSite('one', 'tests/posts/one');
+
+  test('every page follows the rules', () => checkEveryPage(site));
+
+  test('there is nothing to filter, and no next post', () => {
+    assert.deepEqual(texts(site.page('index.html'), '#writing h3'), ['The only test post']);
+    assert.deepEqual(texts(site.page('index.html'), '#writing button'), []);
+    assert.doesNotMatch(site.page('writing/only-post/index.html').text, /Next/);
+  });
+});
+
+test('a mistake in a post stops the build and names the file', () => {
+  assert.throws(() => buildSite('broken', 'tests/posts/broken'), /no-summary/);
+});
+
+describe('the real site', () => {
+  const site = buildSite('real');
+
+  test('every page follows the rules', () => checkEveryPage(site));
+
+  test('it has exactly the posts in src/content/writing', () => {
+    const files = readdirSync('src/content/writing', { recursive: true, encoding: 'utf8' }).filter((file) => /\.(md|mdx|markdown)$/i.test(file));
+    const pages = site.files.filter((file) => /^writing\/.+\.html$/.test(file));
+    assert.equal(pages.length, files.length, `files: ${files.join(', ')}; pages: ${pages.join(', ')}`);
   });
 });

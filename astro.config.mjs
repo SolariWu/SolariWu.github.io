@@ -5,6 +5,8 @@ export default defineConfig({
   trailingSlash: 'always',
   // Keeps the space when a line breaks before a link or a bold word.
   compressHTML: true,
+  // Makes smaller copies of the pictures in posts, so that phones do not load big files.
+  image: { layout: 'constrained' },
   markdown: {
     shikiConfig: { theme: 'github-light-high-contrast' },
   },

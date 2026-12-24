@@ -2,6 +2,7 @@
 import '../styles/global.css';
 import { Font } from 'astro:assets';
 import Menu from '../components/Menu.astro';
+import { allPosts } from '../lib/all-posts.ts';
 import { site, type MenuItem } from '../site.ts';
 
 type Props = {
@@ -9,11 +10,14 @@ type Props = {
   description: string;
   /** The menu item to highlight. */
   current?: MenuItem['id'];
+  /** The date of a post. Other pages have none. */
+  published?: Date;
   /** True for the page that shows when an address does not exist. */
   notFound?: boolean;
 };
 
-const { title, description, current, notFound = false } = Astro.props;
+const { title, description, current, published, notFound = false } = Astro.props;
+const hasPosts = (await allPosts()).length > 0;
 const address = new URL(Astro.url.pathname, Astro.site).href;
 const preview = new URL('/preview.png', Astro.site).href;
 ---
@@ -28,7 +32,8 @@ const preview = new URL('/preview.png', Astro.site).href;
     {notFound && <meta name="robots" content="noindex" />}
     {!notFound && <link rel="canonical" href={address} />}
     {!notFound && <meta property="og:url" content={address} />}
-    <meta property="og:type" content="website" />
+    <meta property="og:type" content={published ? 'article' : 'website'} />
+    {published && <meta property="article:published_time" content={published.toISOString()} />}
     <meta property="og:site_name" content={site.name} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
@@ -38,6 +43,7 @@ const preview = new URL('/preview.png', Astro.site).href;
     <meta property="og:image:alt" content="Wei Wu builds AI agents, tests them, and hoops" />
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    {hasPosts && <link rel="alternate" href="/rss.xml" type="application/rss+xml" title={site.name} />}
     <Font cssVariable="--font-aileron" preload />
     <Font cssVariable="--font-geist-mono" />
     <noscript>
@@ -49,7 +55,7 @@ const preview = new URL('/preview.png', Astro.site).href;
     </noscript>
   </head>
   <body>
-    <Menu current={current} />
+    <Menu hasPosts={hasPosts} current={current} />
     <main>
       <slot />
     </main>

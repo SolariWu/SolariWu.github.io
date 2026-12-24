@@ -1,0 +1,365 @@
+---
+import { render } from 'astro:content';
+import Arrow from '../../components/Arrow.astro';
+import PostPicture from '../../components/PostPicture.astro';
+import Page from '../../layouts/Page.astro';
+import { allPosts } from '../../lib/all-posts.ts';
+import { monthYear, nextPost, readingMinutes } from '../../lib/posts.ts';
+import { site } from '../../site.ts';
+
+export async function getStaticPaths() {
+  const posts = await allPosts();
+  return posts.map((post) => ({ params: { slug: post.id }, props: { post, next: nextPost(posts, post.id) } }));
+}
+
+const { post, next } = Astro.props;
+const { title, date, tags, summary, picture } = post.data;
+const { Content } = await render(post);
+---
+
+<Page title={`${title} · ${site.name}`} description={summary} current="writing" published={date}>
+  <article>
+    <a class="back mono" href="/#writing">
+      <svg viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M9.5 5h-9M4 1.5L.5 5 4 8.5"></path>
+      </svg>
+      All writing
+    </a>
+    <div class="meta mono">
+      <time datetime={date.toISOString().slice(0, 10)}>{monthYear(date)}</time>
+      {tags.length > 0 && <span class="accent">{tags.join(', ')}</span>}
+      <span>{readingMinutes(post.body ?? '')} min read</span>
+    </div>
+    <h1>{title}</h1>
+    <p class="summary">{summary}</p>
+    <div class="prose">
+      {picture && <PostPicture picture={picture} alt={picture.description} sizes="(width <= 768px) 100vw, 694px" />}
+      <Content />
+    </div>
+    {
+      next && (
+        <a class="next" href={`/writing/${next.id}/`}>
+          <span class="mono">Next</span>
+          <span class="next-title">{next.data.title}<Arrow /></span>
+        </a>
+      )
+    }
+  </article>
+</Page>
+
+<style>
+  article {
+    width: min(720px, 100% - 48px);
+    margin-inline: auto;
+    padding-block: 152px 96px;
+  }
+
+  .back {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    margin-block: -12px 52px;
+    padding-block: 12px;
+    color: var(--mute);
+    transition: color 0.2s;
+  }
+
+  .back svg {
+    width: 9px;
+  }
+
+  .back:hover {
+    color: var(--ink);
+  }
+
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 24px;
+    margin-bottom: 28px;
+    color: var(--ink2);
+  }
+
+  h1 {
+    font-size: clamp(40px, 6vw, 72px);
+    font-weight: 600;
+    line-height: 1.02;
+    letter-spacing: -0.04em;
+    text-wrap: pretty;
+    overflow-wrap: break-word;
+  }
+
+  .summary {
+    margin-top: 32px;
+    padding-bottom: 48px;
+    font-size: clamp(19px, 1.7vw, 23px);
+    line-height: 1.55;
+    color: var(--ink2);
+    border-bottom: 1px solid var(--ink);
+  }
+
+  .next {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-top: 64px;
+    padding: 40px 0;
+    border: solid var(--ink);
+    border-width: 1px 0;
+  }
+
+  .next .mono {
+    color: var(--mute);
+  }
+
+  .next-title {
+    font-size: clamp(22px, 2.2vw, 28px);
+    font-weight: 600;
+    line-height: 1.25;
+    letter-spacing: -0.02em;
+  }
+
+  @media (width <= 720px) {
+    article {
+      width: calc(100% - 40px);
+      padding-top: 120px;
+    }
+
+    .back {
+      margin-bottom: 28px;
+    }
+  }
+</style>
+
+<style is:global>
+  /* The text of a post, which comes from its Markdown file */
+
+  .prose {
+    padding-top: 48px;
+    overflow-wrap: break-word;
+  }
+
+  .prose > :first-child {
+    margin-top: 0;
+  }
+
+  .prose p,
+  .prose li,
+  .prose table {
+    font-size: 19px;
+    line-height: 1.75;
+    color: #1d1d1d;
+  }
+
+  .prose p {
+    margin-bottom: 28px;
+  }
+
+  .prose h2,
+  .prose h3,
+  .prose h4 {
+    margin: 64px 0 24px;
+    font-size: clamp(24px, 2.4vw, 30px);
+    font-weight: 600;
+    line-height: 1.25;
+    letter-spacing: -0.02em;
+  }
+
+  .prose h3,
+  .prose h4 {
+    margin: 48px 0 16px;
+    font-size: 21px;
+  }
+
+  .prose p a,
+  .prose li a,
+  .prose td a {
+    text-decoration: underline 1px;
+    text-decoration-color: var(--orange);
+    text-underline-offset: 4px;
+  }
+
+  .prose a:hover {
+    color: var(--orange-t);
+  }
+
+  /* Lists */
+
+  .prose ul,
+  .prose ol {
+    margin-bottom: 32px;
+    padding-left: 1.2em;
+  }
+
+  .prose ul {
+    list-style: disc;
+  }
+
+  .prose ol {
+    list-style: decimal;
+  }
+
+  .prose li {
+    margin-bottom: 10px;
+  }
+
+  .prose li::marker {
+    color: var(--orange-t);
+  }
+
+  .prose ul > li::marker {
+    color: var(--orange);
+  }
+
+  .prose li :is(ul, ol) {
+    margin: 10px 0 0;
+  }
+
+  /* Quotes */
+
+  .prose blockquote {
+    margin: 48px 0;
+    padding: 4px 0 4px 28px;
+    border-left: 3px solid var(--orange);
+  }
+
+  .prose blockquote p {
+    margin: 0;
+    font-size: clamp(24px, 2.4vw, 30px);
+    font-weight: 600;
+    line-height: 1.35;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+  }
+
+  .prose blockquote p + p {
+    margin-top: 16px;
+  }
+
+  /* Code. A long line scrolls inside its box. */
+
+  .prose code {
+    padding: 0.15em 0.35em;
+    font-family: var(--mono);
+    font-size: 0.85em;
+    background: #fff;
+    border-radius: 6px;
+  }
+
+  .prose pre {
+    margin-bottom: 32px;
+    padding: 24px;
+    overflow-x: auto;
+    font-size: 14px;
+    line-height: 1.8;
+    background: #fff;
+    border-radius: 22px;
+    corner-shape: squircle;
+  }
+
+  .prose pre code {
+    padding: 0;
+    font-size: inherit;
+    background: none;
+  }
+
+  /* Pictures. Text in *stars* on the next line becomes the caption. */
+
+  .prose figure,
+  .prose p:has(> img) {
+    margin: 48px 0;
+  }
+
+  .prose > figure:first-child {
+    margin-top: 0;
+  }
+
+  .prose img {
+    height: auto;
+  }
+
+  .prose p > img {
+    padding: 12px;
+    background: #f4f4f4;
+    border: 1px solid var(--hair);
+  }
+
+  .prose img + em {
+    display: block;
+    margin-top: 12px;
+    font-family: var(--mono);
+    font-size: 12px;
+    font-style: normal;
+    line-height: 1.5;
+    letter-spacing: 0.02em;
+    color: var(--mute);
+  }
+
+  /* Tables. A wide table scrolls inside itself. */
+
+  .prose table {
+    display: block;
+    width: fit-content;
+    max-width: 100%;
+    margin-bottom: 32px;
+    overflow-x: auto;
+    font-size: 16px;
+    border-collapse: collapse;
+  }
+
+  .prose :is(th, td) {
+    min-width: 6em;
+    padding: 10px 24px 10px 0;
+    text-align: left;
+    vertical-align: top;
+    border-bottom: 1px solid var(--hair);
+  }
+
+  .prose th {
+    font-weight: 600;
+    border-bottom-color: var(--ink);
+  }
+
+  /* A line between parts, and notes at the end */
+
+  .prose hr {
+    margin: 48px 0;
+    border-top: 1px solid var(--hair);
+  }
+
+  .prose sup {
+    line-height: 0;
+  }
+
+  .prose .footnotes {
+    margin-top: 64px;
+    padding-top: 32px;
+    border-top: 1px solid var(--hair);
+  }
+
+  .prose .footnotes :is(p, li) {
+    margin-bottom: 8px;
+    font-size: 16px;
+  }
+
+  /* Some phones show the arrow back to the text as an emoji. */
+  .prose .data-footnote-backref {
+    font-variant-emoji: text;
+  }
+
+  .prose .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  @media (width <= 720px) {
+    .prose p,
+    .prose li {
+      font-size: 18px;
+    }
+  }
+</style>

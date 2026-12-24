@@ -1,16 +1,16 @@
 ---
 import { menu, site, type MenuItem } from '../site.ts';
 
-type Props = { current?: MenuItem['id'] };
+type Props = { hasPosts: boolean; current?: MenuItem['id'] };
 
-const { current } = Astro.props;
+const { hasPosts, current } = Astro.props;
 ---
 
 <header class="bar">
   <a class="mark" href="/#top" aria-label={`${site.name}, home`}>W W</a>
   <nav class="pill" aria-label="Sections">
     {
-      menu(false).map(({ id, label }) => (
+      menu(hasPosts).map(({ id, label }) => (
         <a href={`/#${id}`} aria-current={id === current ? 'true' : undefined}>
           {label}
         </a>

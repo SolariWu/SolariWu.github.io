@@ -1,0 +1,40 @@
+---
+import { Image } from 'astro:assets';
+import type { Post } from '../lib/all-posts.ts';
+
+type Props = {
+  picture: NonNullable<Post['data']['picture']>;
+  /** The text description. Leave it empty where the same picture is described somewhere else. */
+  alt: string;
+  /** How wide the picture is on the page, so that the browser can choose the right file. */
+  sizes: string;
+};
+
+const { picture, alt, sizes } = Astro.props;
+---
+
+<figure>
+  <div><Image src={picture.file} alt={alt} sizes={sizes} /></div>
+  <figcaption>{picture.caption}</figcaption>
+</figure>
+
+<style>
+  div {
+    padding: 12px;
+    background: #f4f4f4;
+    border: 1px solid var(--hair);
+  }
+
+  div :global(img) {
+    width: 100%;
+  }
+
+  figcaption {
+    margin-top: 12px;
+    font-family: var(--mono);
+    font-size: 12px;
+    line-height: 1.5;
+    letter-spacing: 0.02em;
+    color: var(--mute);
+  }
+</style>

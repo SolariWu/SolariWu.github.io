@@ -18,7 +18,11 @@ export function checkEveryPage(site: Site): void {
     checkLinks(site, file, page);
     for (const address of loadedAddresses(page)) checkLoaded(site, file, address);
 
-    assert.equal(page.querySelectorAll('h1').length, 1, `${file} must have one main heading (h1).`);
+    assert.equal(
+      page.querySelectorAll('h1').length,
+      1,
+      `${file} must have one main heading. The title of a post is its main heading, so in the text start headings with ##, not with #.`,
+    );
     for (const picture of page.querySelectorAll('img')) {
       assert.ok(picture.hasAttribute('alt'), `${file} has a picture without a text description: ${picture.outerHTML}`);
     }
@@ -71,7 +75,7 @@ function checkHead(site: Site, file: string, page: HTMLElement): void {
 }
 
 function checkLinks(site: Site, file: string, page: HTMLElement): void {
-  for (const link of page.querySelectorAll('a[href]')) {
+  for (const link of page.querySelectorAll('a[href], link[rel="alternate"]')) {
     const href = link.getAttribute('href')!;
     if (link.getAttribute('target') === '_blank') {
       assert.match(link.getAttribute('rel') ?? '', /noreferrer/, `${file}: the link to ${href} needs rel="noreferrer".`);
@@ -115,7 +119,11 @@ function addressesInCss(css: string): string[] {
 
 function checkLoaded(site: Site, file: string, address: string): void {
   if (/^(data:|#)/.test(address)) return;
-  assert.match(address, /^\/(?!\/)/, `${file} loads ${address} from another website. Keep a copy in this project instead.`);
+  assert.match(
+    address,
+    /^\/(?!\/)/,
+    `${file} loads ${address}, which is not part of this site. For a picture in a post, save the file next to the post and write ![description](./file-name.png).`,
+  );
   const path = decodeURI(address.slice(1)).split(/[?#]/)[0]!;
   assert.ok(site.has(path), `${file} needs ${address}, but that file does not exist.`);
 }
