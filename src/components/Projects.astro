@@ -1,0 +1,92 @@
+---
+import Arrow from './Arrow.astro';
+import ConvoEvalCard from './ConvoEvalCard.astro';
+import SpargoCard from './SpargoCard.astro';
+
+const projects = [
+  {
+    name: 'convo-eval',
+    href: 'https://github.com/SolariWu/convo-eval',
+    summary: 'Open-source tool that tests AI agents over whole conversations',
+    Picture: ConvoEvalCard,
+  },
+  {
+    name: 'spargo.ai',
+    href: 'https://spargo.ai',
+    summary: 'AI growth agent that runs marketing campaigns and finds leads',
+    Picture: SpargoCard,
+  },
+];
+---
+
+<section class="wrap section" id="projects">
+  <div class="sec-head">
+    <h2 class="display sec-h">Projects <span class="count">( {projects.length} )</span></h2>
+  </div>
+  <div class="cards">
+    {
+      projects.map(({ name, href, summary, Picture }) => (
+        <a href={href} target="_blank" rel="noreferrer">
+          <div class="picture" aria-hidden="true">
+            <Picture />
+          </div>
+          <h3>{name}<Arrow /></h3>
+          <p>{summary}</p>
+        </a>
+      ))
+    }
+  </div>
+</section>
+
+<style>
+  .cards {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 56px 32px;
+  }
+
+  .picture {
+    height: 300px;
+    overflow: hidden;
+    background: #fff;
+    border-radius: 22px;
+    corner-shape: squircle;
+    box-shadow: 0 1px 4px #0000000d;
+    transition: box-shadow 0.25s;
+  }
+
+  a:hover .picture {
+    box-shadow: 0 8px 28px #0000001a;
+  }
+
+  h3 {
+    margin: 20px 0 6px;
+    font-size: 17px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+
+  h3 :global(.arrow) {
+    width: 0.5em;
+    height: 0.5em;
+    margin-left: 0.3em;
+    vertical-align: -0.08em;
+    stroke-width: 1.6;
+  }
+
+  p {
+    font-size: 16px;
+    color: var(--mute);
+  }
+
+  @media (width <= 720px) {
+    .cards {
+      grid-template-columns: 1fr;
+      gap: 48px;
+    }
+
+    .picture {
+      height: 290px;
+    }
+  }
+</style>

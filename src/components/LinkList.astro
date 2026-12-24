@@ -1,0 +1,36 @@
+---
+import type { LinkItem } from '../site.ts';
+import Arrow from './Arrow.astro';
+
+type Props = { items: LinkItem[] };
+
+const { items } = Astro.props;
+---
+
+<ul>
+  {
+    items.map(({ label, href, newTab }) => (
+      <li>
+        <a href={href} target={newTab ? '_blank' : undefined} rel={newTab ? 'noreferrer' : undefined}>
+          {label}<Arrow />
+        </a>
+      </li>
+    ))
+  }
+</ul>
+
+<style>
+  ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 32px;
+    margin-top: 28px;
+    font-size: 16px;
+  }
+
+  a {
+    display: inline-block;
+    min-width: 44px;
+    padding: 12px 0;
+  }
+</style>

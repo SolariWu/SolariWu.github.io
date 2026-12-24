@@ -1,0 +1,25 @@
+---
+import { contactLinks, links } from '../site.ts';
+import LinkList from './LinkList.astro';
+---
+
+<section class="wrap section" id="contact">
+  <h2 class="display sec-h">Say hi</h2>
+  <div class="right-half">
+    <p>Working on AI agents? I'd like to hear from you. Also open to a good game of 3-on-3.</p>
+    {
+      links.email && (
+        <a class="btn" href={`mailto:${links.email}`}>
+          {links.email}
+        </a>
+      )
+    }
+    <LinkList items={contactLinks(links)} />
+  </div>
+</section>
+
+<style>
+  section {
+    padding-bottom: 160px;
+  }
+</style>

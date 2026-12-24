@@ -1,0 +1,67 @@
+---
+// The command comes from the README of convo-eval. The rest is what the tool really prints.
+const lines = [
+  { text: '$ npx convo-eval run scenarios.json \\', kind: 'typed' },
+  { text: '    --agent ./my-agent.js \\', kind: 'typed' },
+  { text: '    --simulator ./my-llm.js', kind: 'typed' },
+  { text: '' },
+  { text: 'Running scenario: flight-booking' },
+  { text: '  Turns: 3, Completed: true' },
+  { text: '' },
+  { text: '--- Summary ---' },
+  { text: '  flight-booking: COMPLETED (3 turns)', kind: 'result' },
+];
+---
+
+<div class="terminal">
+  <div class="dots"><i></i><i></i><i></i></div>
+  <div>{lines.map(({ text, kind }) => <div class:list={['term-line', kind]}>{text}</div>)}</div>
+</div>
+
+<style>
+  .terminal {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    height: 100%;
+    padding: 16px 20px;
+    font-family: var(--mono);
+    font-size: 13px;
+    line-height: 2;
+    color: #d9d9d9;
+    background: #0d0d0d;
+  }
+
+  .dots {
+    display: flex;
+    gap: 6px;
+  }
+
+  .dots i {
+    width: 9px;
+    height: 9px;
+    background: #333;
+    border-radius: 50%;
+  }
+
+  .term-line {
+    min-height: 2em;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: pre;
+  }
+
+  .typed {
+    color: #fff;
+  }
+
+  .result {
+    color: var(--orange);
+  }
+
+  @media (width <= 720px) {
+    .terminal {
+      font-size: 11px;
+    }
+  }
+</style>

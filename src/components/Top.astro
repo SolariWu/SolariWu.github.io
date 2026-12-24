@@ -1,0 +1,107 @@
+---
+import { tileOpacities } from '../lib/tile.ts';
+import { links, topLinks } from '../site.ts';
+import LinkList from './LinkList.astro';
+---
+
+<section class="wrap" id="top">
+  <h1 class="display">
+    <span class="line">Wei Wu <span class="tile" aria-hidden="true"><span class="grid">{tileOpacities(0).map((opacity) => <i style={`opacity:${opacity.toFixed(3)}`} />)}</span></span> builds</span>
+    <span class="line">AI agents, tests</span>
+    <span class="line">them, and hoops</span>
+  </h1>
+  <div class="right-half">
+    <p>I'm an AI researcher. I build agents, and I work on <span class="accent">how to know when they fail</span>.</p>
+    <p>
+      I made spargo.ai, an AI growth agent, and <span class="unbroken">convo-eval</span>, an open-source tool that tests
+      agents over whole conversations.
+    </p>
+    <LinkList items={topLinks(links)} />
+  </div>
+</section>
+
+<style>
+  section {
+    padding-block: clamp(140px, 20vh, 200px) 96px;
+  }
+
+  h1 {
+    max-width: 13.5ch;
+    font-size: clamp(48px, 8.2vw, 112px);
+  }
+
+  .unbroken {
+    white-space: nowrap;
+  }
+
+  /* The small moving grid */
+
+  .tile {
+    display: inline-block;
+    width: 0.86em;
+    height: 0.72em;
+    margin: 0 0.1em 0 0.02em;
+    padding: 0.07em;
+    overflow: hidden;
+    vertical-align: baseline;
+    background: #fff;
+    border-radius: 0.16em;
+    corner-shape: squircle;
+    box-shadow: 0 1px 4px #0000000d;
+  }
+
+  .grid {
+    display: grid;
+    grid-template: repeat(6, 1fr) / repeat(6, 1fr);
+    gap: 0.03em;
+    width: 100%;
+    height: 100%;
+  }
+
+  .grid i {
+    background: var(--ink);
+    border-radius: 1px;
+    transition: opacity 0.9s;
+  }
+
+  .grid i:nth-child(29) {
+    background: var(--orange);
+  }
+
+  /* The text appears when the page opens */
+
+  .line {
+    animation: 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both darken;
+  }
+
+  .line:nth-child(2) {
+    animation-delay: 0.08s;
+  }
+
+  .line:nth-child(3) {
+    animation-delay: 0.16s;
+  }
+
+  .right-half {
+    animation: 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) 0.32s both appear;
+  }
+
+  @keyframes darken {
+    from {
+      color: #b5b5b5;
+    }
+  }
+
+  @keyframes appear {
+    from {
+      opacity: 0.2;
+      transform: translateY(12px);
+    }
+  }
+
+  @media (width <= 720px) {
+    section {
+      padding-block: 120px 72px;
+    }
+  }
+</style>

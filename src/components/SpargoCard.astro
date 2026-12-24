@@ -1,0 +1,147 @@
+---
+// The three stages and their actions, as the website of spargo.ai describes them.
+const stages = [
+  {
+    name: 'Comprehend',
+    actions: ['Imports your site', 'Drafts your business profile', 'Defines your ideal customer'],
+  },
+  {
+    name: 'Distribute',
+    actions: ['Builds and publishes your site', 'Finds people asking for what you sell', 'Drafts outreach and posts'],
+  },
+  {
+    name: 'Evolve',
+    actions: ['Tracks visits and leads', 'Learns from the leads you accept', 'Runs routines with your approval'],
+  },
+];
+---
+
+<div class="app">
+  <div class="head">
+    <span class="logo"><i></i></span>
+    <span>spargo.ai</span>
+    <span class="step">1 of {stages.length}</span>
+  </div>
+  <div class="stages">
+    {stages.map(({ name }, i) => <span class:list={{ now: i === 0 }}>{name}</span>)}
+  </div>
+  {
+    stages.map(({ name, actions }, i) => (
+      <div class="stage-note" hidden={i > 0}>
+        <span class="label">{name}</span>
+        <ul>
+          {actions.map((action) => (
+            <li>{action}</li>
+          ))}
+        </ul>
+      </div>
+    ))
+  }
+</div>
+
+<style>
+  .app {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    height: 100%;
+    padding: 16px;
+  }
+
+  .head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 14px;
+  }
+
+  .logo {
+    display: grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    background: #f0f0f0;
+    border-radius: 7px;
+  }
+
+  .logo i {
+    width: 10px;
+    height: 10px;
+    background: var(--ink);
+    border-radius: 3px;
+  }
+
+  .step {
+    margin-left: auto;
+    padding: 4px 10px;
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+    color: var(--mute);
+    border: 1px solid var(--hair);
+    border-radius: 999px;
+  }
+
+  .stages {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+  }
+
+  .stages span {
+    display: grid;
+    place-items: center;
+    height: 56px;
+    font-size: 13px;
+    color: var(--mute);
+    background: #f2f2f2;
+    border-radius: 8px;
+    transition:
+      background 0.4s,
+      color 0.4s;
+  }
+
+  .stages .done {
+    color: #fff;
+    background: #2a2a2a;
+  }
+
+  .stages .now {
+    color: var(--ink);
+    background: var(--orange);
+  }
+
+  .stage-note {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 6px;
+    min-height: 0;
+    padding: 14px;
+    border: 1px solid #eee;
+    border-radius: 10px;
+  }
+
+  .label {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--mute);
+  }
+
+  li {
+    font-size: 15px;
+    transition: opacity 0.5s;
+  }
+
+  li::before {
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    margin-right: 10px;
+    vertical-align: 2px;
+    content: '';
+    background: var(--orange);
+    border-radius: 2px;
+  }
+</style>

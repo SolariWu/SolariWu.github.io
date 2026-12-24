@@ -1,0 +1,51 @@
+---
+import '../styles/global.css';
+import { Font } from 'astro:assets';
+import Menu from '../components/Menu.astro';
+import { site, type MenuItem } from '../site.ts';
+
+type Props = {
+  title: string;
+  description: string;
+  /** The menu item to highlight. */
+  current?: MenuItem['id'];
+  /** True for the page that shows when an address does not exist. */
+  notFound?: boolean;
+};
+
+const { title, description, current, notFound = false } = Astro.props;
+const address = new URL(Astro.url.pathname, Astro.site).href;
+const preview = new URL('/preview.png', Astro.site).href;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {notFound && <meta name="robots" content="noindex" />}
+    {!notFound && <link rel="canonical" href={address} />}
+    {!notFound && <meta property="og:url" content={address} />}
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={preview} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Wei Wu builds AI agents, tests them, and hoops" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <Font cssVariable="--font-aileron" preload />
+    <Font cssVariable="--font-geist-mono" />
+  </head>
+  <body>
+    <Menu current={current} />
+    <main>
+      <slot />
+    </main>
+    <slot name="footer" />
+  </body>
+</html>

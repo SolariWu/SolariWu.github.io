@@ -1,0 +1,29 @@
+---
+import Contact from '../components/Contact.astro';
+import Court from '../components/Court.astro';
+import Projects from '../components/Projects.astro';
+import Top from '../components/Top.astro';
+import Page from '../layouts/Page.astro';
+import { site } from '../site.ts';
+---
+
+<Page title={site.title} description={site.description}>
+  <Top />
+  <Projects />
+  <Court />
+  <Contact />
+  <footer class="wrap mono" slot="footer">
+    <span>{site.name}</span>
+    <span>© {new Date().getFullYear()}</span>
+  </footer>
+</Page>
+
+<style>
+  footer {
+    display: flex;
+    justify-content: space-between;
+    padding: 24px 0 48px;
+    color: var(--mute);
+    border-top: 1px solid var(--hair);
+  }
+</style>
