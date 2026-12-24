@@ -39,6 +39,34 @@ const stages = [
   }
 </div>
 
+<script>
+  import { playWhileVisible } from '../lib/motion.ts';
+
+  const card = document.querySelector('.app')!;
+  const stages = card.querySelectorAll('.stages > *');
+  const notes = card.querySelectorAll<HTMLElement>('.stage-note');
+  const step = card.querySelector('.step')!;
+  let current = 0;
+
+  function show(stage: number, playing: boolean) {
+    current = stage;
+    card.classList.toggle('playing', playing);
+    stages.forEach((element, i) => {
+      element.classList.toggle('done', i < current);
+      element.classList.toggle('now', i === current);
+    });
+    notes.forEach((note, i) => (note.hidden = i !== current));
+    step.textContent = `${current + 1} of ${stages.length}`;
+  }
+
+  playWhileVisible(
+    card,
+    4000,
+    () => show((current + 1) % stages.length, true),
+    () => show(0, false),
+  );
+</script>
+
 <style>
   .app {
     display: flex;
@@ -131,7 +159,26 @@ const stages = [
 
   li {
     font-size: 15px;
-    transition: opacity 0.5s;
+  }
+
+  /* While the card plays, the three actions appear one after the other. */
+
+  .playing li {
+    animation: 0.5s both action-appears;
+  }
+
+  .playing li:nth-child(2) {
+    animation-delay: 0.8s;
+  }
+
+  .playing li:nth-child(3) {
+    animation-delay: 1.6s;
+  }
+
+  @keyframes action-appears {
+    from {
+      opacity: 0;
+    }
   }
 
   li::before {

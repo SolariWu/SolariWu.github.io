@@ -19,6 +19,25 @@ const { current } = Astro.props;
   </nav>
 </header>
 
+<script>
+  // On the home page, mark the section in the middle of the screen. At the top, nothing is marked.
+  const links = document.querySelectorAll<HTMLAnchorElement>('nav a');
+
+  const watcher = new IntersectionObserver(
+    (changes) => {
+      for (const { isIntersecting, target } of changes) {
+        if (!isIntersecting) continue;
+        for (const link of links) {
+          if (link.hash === `#${target.id}`) link.setAttribute('aria-current', 'true');
+          else link.removeAttribute('aria-current');
+        }
+      }
+    },
+    { rootMargin: '-45% 0px -50% 0px' },
+  );
+  document.querySelectorAll('main > section').forEach((section) => watcher.observe(section));
+</script>
+
 <style>
   .bar {
     position: fixed;

@@ -20,6 +20,20 @@ import LinkList from './LinkList.astro';
   </div>
 </section>
 
+<script>
+  import { playWhileVisible } from '../lib/motion.ts';
+  import { tileOpacities } from '../lib/tile.ts';
+
+  const grid = document.querySelector('.grid')!;
+  const cells = grid.querySelectorAll('i');
+  let time = 0;
+
+  playWhileVisible(grid, 1100, () => {
+    time++;
+    tileOpacities(time).forEach((opacity, i) => (cells[i]!.style.opacity = String(opacity)));
+  });
+</script>
+
 <style>
   section {
     padding-block: clamp(140px, 20vh, 200px) 96px;
@@ -71,7 +85,7 @@ import LinkList from './LinkList.astro';
   /* The text appears when the page opens */
 
   .line {
-    animation: 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both darken;
+    animation: 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both headline-darkens;
   }
 
   .line:nth-child(2) {
@@ -83,16 +97,16 @@ import LinkList from './LinkList.astro';
   }
 
   .right-half {
-    animation: 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) 0.32s both appear;
+    animation: 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) 0.32s both text-rises;
   }
 
-  @keyframes darken {
+  @keyframes headline-darkens {
     from {
       color: #b5b5b5;
     }
   }
 
-  @keyframes appear {
+  @keyframes text-rises {
     from {
       opacity: 0.2;
       transform: translateY(12px);
