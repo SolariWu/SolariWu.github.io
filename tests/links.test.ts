@@ -2,8 +2,8 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { contactLinks, menu, topLinks } from '../src/site.ts';
 
-const few = { github: 'https://github.com/a', linkedin: 'https://www.linkedin.com/in/a' };
-const all = { ...few, resume: '/resume.pdf', x: 'https://x.com/a', email: 'a@b.co' };
+const few = { github: 'https://example.com/github', linkedin: 'https://example.com/linkedin' };
+const all = { ...few, resume: '/resume.pdf', x: 'https://example.com/x', email: 'me@example.com' };
 
 test('a link shows only if it has a value', () => {
   assert.deepEqual(topLinks(few).map((link) => link.label), ['GitHub', 'LinkedIn']);
@@ -17,10 +17,10 @@ test('websites and files open in a new tab, email does not', () => {
     topLinks(all).map(({ href, newTab }) => [href, newTab]),
     [
       ['/resume.pdf', true],
-      ['https://github.com/a', true],
-      ['https://www.linkedin.com/in/a', true],
-      ['https://x.com/a', true],
-      ['mailto:a@b.co', false],
+      ['https://example.com/github', true],
+      ['https://example.com/linkedin', true],
+      ['https://example.com/x', true],
+      ['mailto:me@example.com', false],
     ],
   );
 });
