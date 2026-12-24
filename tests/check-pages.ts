@@ -31,14 +31,6 @@ export function checkEveryPage(site: Site): void {
   for (const file of site.files.filter((file) => file.endsWith('.css'))) {
     for (const address of addressesInCss(site.read(file))) checkLoaded(site, file, address);
   }
-
-  for (const selector of ['title', 'meta[name="description"]']) {
-    const texts = pages.map((file) => {
-      const element = site.page(file).querySelector(selector);
-      return element?.getAttribute('content') ?? element?.text;
-    });
-    assert.equal(new Set(texts).size, pages.length, `Two pages have the same ${selector}: ${texts.join(' | ')}`);
-  }
 }
 
 /** 'writing/a/index.html' is shown at https://.../writing/a/ */

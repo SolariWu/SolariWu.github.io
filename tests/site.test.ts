@@ -118,6 +118,14 @@ describe('a site with posts', () => {
     assert.equal(content('og:type'), 'article');
   });
 
+  test('every page has its own title and description', () => {
+    const pages = site.files.filter((file) => file.endsWith('.html')).map((file) => site.page(file));
+    const titles = pages.map((page) => page.querySelector('title')?.text);
+    const descriptions = pages.map((page) => page.querySelector('meta[name="description"]')?.getAttribute('content'));
+    assert.equal(new Set(titles).size, 5, titles.join(' | '));
+    assert.equal(new Set(descriptions).size, 5, descriptions.join(' | '));
+  });
+
   test('a post leads back to the list, and on to the next post', () => {
     const links = (file: string) => hrefs(site.page(file), 'article a').filter((href) => /^\/(#|writing)/.test(href!));
     assert.equal(links('writing/test-post-a/index.html')[0], '/#writing');
