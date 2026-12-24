@@ -52,6 +52,12 @@ describe('a site without posts', () => {
     assert.deepEqual(lists.map((list) => list.querySelectorAll('li').length), [3, 3, 3]);
   });
 
+  test('basketball starts at zero, and works without a mouse', () => {
+    assert.ok(page.querySelector('#court svg'));
+    assert.deepEqual(texts(page, '#court dd'), ['0', '0/0', '0/0']);
+    assert.deepEqual(texts(page, '#court button'), ['Take a shot']);
+  });
+
   test('the last line shows the year of the build', () => {
     assert.deepEqual(texts(page, 'footer span'), ['Wei Wu', `© ${new Date().getFullYear()}`]);
   });

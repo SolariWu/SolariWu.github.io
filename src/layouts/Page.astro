@@ -40,6 +40,13 @@ const preview = new URL('/preview.png', Astro.site).href;
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <Font cssVariable="--font-aileron" preload />
     <Font cssVariable="--font-geist-mono" />
+    <noscript>
+      <style is:inline>
+        .needs-js {
+          display: none !important;
+        }
+      </style>
+    </noscript>
   </head>
   <body>
     <Menu current={current} />

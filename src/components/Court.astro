@@ -2,7 +2,24 @@
   <div class="halves">
     <div>
       <h2 class="display sec-h">Court</h2>
-      <p class="lead">When I'm not working, I play basketball.</p>
+      <p class="lead">
+        When I'm not working, I play basketball. <span class="needs-js">Your turn: click the court to shoot.</span>
+      </p>
+      <dl class="needs-js" aria-live="polite">
+        <div>
+          <dt class="mono">PTS</dt>
+          <dd id="points">0</dd>
+        </div>
+        <div>
+          <dt class="mono">FG</dt>
+          <dd id="field-goals">0/0</dd>
+        </div>
+        <div>
+          <dt class="mono">3PT</dt>
+          <dd id="threes">0/0</dd>
+        </div>
+      </dl>
+      <button class="btn needs-js" type="button">Take a shot</button>
     </div>
     <figure>
       <svg viewBox="0 0 500 470" role="img" aria-label="Basketball half court">
@@ -17,9 +34,50 @@
           <path d="M190 469 A60 60 0 0 1 310 469"></path>
         </g>
       </svg>
+      <figcaption class="mono needs-js">
+        <span><i class="made"></i>Made</span>
+        <span><i class="missed"></i>Missed</span>
+        <span>Your shots: <span id="shots">0</span></span>
+      </figcaption>
     </figure>
   </div>
 </section>
+
+<script>
+  import { addShot, chanceFor, newScore, randomSpot } from '../lib/court.ts';
+
+  const section = document.querySelector('#court')!;
+  const court = section.querySelector<SVGSVGElement>('svg')!;
+  const show = (id: string, text: string | number) => (document.getElementById(id)!.textContent = String(text));
+  let score = newScore;
+
+  function shoot(x: number, y: number) {
+    const made = Math.random() < chanceFor(x, y);
+    score = addShot(score, x, y, made);
+
+    const mark = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+    mark.setAttribute('class', made ? 'shot made' : 'shot missed');
+    mark.setAttribute('cx', String(x));
+    mark.setAttribute('cy', String(y));
+    mark.setAttribute('r', made ? '7' : '6');
+    court.append(mark);
+
+    show('points', score.points);
+    show('field-goals', `${score.made}/${score.taken}`);
+    show('threes', `${score.threesMade}/${score.threesTaken}`);
+    show('shots', score.taken);
+  }
+
+  court.addEventListener('click', (event) => {
+    const { x, y } = new DOMPoint(event.clientX, event.clientY).matrixTransform(court.getScreenCTM()!.inverse());
+    shoot(x, y);
+  });
+
+  section.querySelector('button')!.addEventListener('click', () => {
+    const { x, y } = randomSpot();
+    shoot(x, y);
+  });
+</script>
 
 <style>
   .halves {
@@ -29,15 +87,114 @@
     gap: 64px;
   }
 
+  /* The score */
+
+  dl {
+    display: grid;
+    grid-template-columns: repeat(3, auto);
+    max-width: 300px;
+    margin-bottom: 20px;
+    border: solid var(--ink);
+    border-width: 1px 0;
+  }
+
+  dl div {
+    padding: 16px 0;
+  }
+
+  dt {
+    font-size: 11px;
+    color: var(--mute);
+  }
+
+  dd {
+    margin-top: 8px;
+    font-size: 22px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.02em;
+  }
+
+  button {
+    touch-action: manipulation;
+  }
+
+  /* The court. Fast taps must not zoom the page or select text. */
+
+  figure {
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
   svg {
     width: 100%;
     height: auto;
     background: #f4f4f4;
+    cursor: crosshair;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  svg :global(.shot) {
+    transform-box: fill-box;
+    transform-origin: 50%;
+    animation: 0.35s cubic-bezier(0.3, 1.6, 0.5, 1) both pop;
+  }
+
+  svg :global(.made) {
+    fill: var(--orange);
+  }
+
+  svg :global(.missed) {
+    fill: none;
+    stroke: #8a8a8a;
+    stroke-width: 2;
+  }
+
+  @keyframes pop {
+    from {
+      transform: scale(0);
+    }
+  }
+
+  figcaption {
+    display: flex;
+    gap: 24px;
+    margin-top: 16px;
+    letter-spacing: 0.1em;
+    color: var(--mute);
+  }
+
+  figcaption > :last-child {
+    margin-left: auto;
+  }
+
+  i {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    margin-right: 8px;
+    vertical-align: -1px;
+    border-radius: 50%;
+  }
+
+  i.made {
+    background: var(--orange);
+  }
+
+  i.missed {
+    border: 2px solid #8a8a8a;
   }
 
   @media (width <= 1000px) {
     .halves {
       grid-template-columns: 1fr;
+    }
+  }
+
+  @media (width <= 720px) {
+    dd {
+      font-size: 18px;
     }
   }
 </style>
